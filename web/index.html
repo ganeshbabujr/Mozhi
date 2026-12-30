@@ -171,7 +171,7 @@ h1 {
 .icon-btn:hover { color: var(--text); border-color: var(--faint); }
 .icon-btn:active { transform: scale(0.95); }
 
-/* Cards (no backdrop-filter so fixed mobile dock isn't trapped inside) */
+/* Cards */
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -232,7 +232,7 @@ select:focus {
 }
 select:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* Action dock (inline on desktop, floating bottom bar on mobile) */
+/* Action dock */
 .dock {
   display: flex;
   align-items: center;
@@ -976,38 +976,13 @@ async function gunzip(buf) {
   return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 const NAMES = { en: "English", ru: "Русский", uk: "Українська", es: "Español", it: "Italiano", pt: "Português", uz: "Oʻzbekcha", fa: "فارسی", km: "ខ្មែរ", ar: "العربية", id: "Bahasa Indonesia", ms: "Bahasa Melayu", fr: "Français", de: "Deutsch", zh: "中文", tr: "Türkçe", az: "Azərbaycan dili", hi: "हिन्दी", mr: "मराठी", ur: "اردو", pl: "Polski", cs: "Čeština", sk: "Slovenčina", bg: "Български", sr: "Српски", sr_latn: "Srpski (Latinica)", hr: "Hrvatski", bs: "Bosanski", sl: "Slovenščina", mk: "Македонски", gu: "ગુજરાતી", bn: "বাংলা", pa: "ਪੰਜਾਬੀ", si: "සිංහල", or: "ଓଡ଼ିଆ", as: "অসমীয়া", ta: "தமிழ்", te: "తెలుగు", kn: "ಕನ್ನಡ", ml: "മലയാളം", hu: "Magyar", fi: "Suomi", et: "Eesti", ro: "Română", sq: "Shqip", el: "Ελληνικά", ka: "ქართული", hy: "Հայերեն", yue: "廣東話", lt: "Lietuvių", lv: "Latviešu", ku: "Kurdî", kmr: "Kurmancî", ckb: "کوردیی ناوەندی", tt: "Татарча", ba: "Башҡортса", mn: "Монгол", tg: "Тоҷикӣ", tk: "Türkmençe", am: "አማርኛ", be: "Беларуская" };
-const MODEL_OF = { en: 0, ta: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"), te: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"), };
-  fr: MODELS.findIndex(m => m.file === "fr-de.tzf"), de: MODELS.findIndex(m => m.file === "fr-de.tzf"),
-  zh: MODELS.findIndex(m => m.file === "zh.tzf"),
-  tr: MODELS.findIndex(m => m.file === "tr-az.tzf"), az: MODELS.findIndex(m => m.file === "tr-az.tzf"),
-  hi: MODELS.findIndex(m => m.file === "hi-mr-ur.tzf"), mr: MODELS.findIndex(m => m.file === "hi-mr-ur.tzf"), ur: MODELS.findIndex(m => m.file === "hi-mr-ur.tzf"),
-  pl: MODELS.findIndex(m => m.file === "pl-cs-sk.tzf"), cs: MODELS.findIndex(m => m.file === "pl-cs-sk.tzf"), sk: MODELS.findIndex(m => m.file === "pl-cs-sk.tzf"),
-  bg: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), sr: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), hr: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"),
-  bs: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), sl: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), mk: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"),
-  ko: MODELS.findIndex(m => m.file === "ko.tzf"), vi: MODELS.findIndex(m => m.file === "vi.tzf"),
-  nl: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"), sv: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
-  no: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"), nn: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
-  da: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"), is: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
-  af: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
-  ja: MODELS.findIndex(m => m.file === "ja.tzf"),
-  he: MODELS.findIndex(m => m.file === "he.tzf"),
-  kk: MODELS.findIndex(m => m.file === "kk-ky.tzf"), ky: MODELS.findIndex(m => m.file === "kk-ky.tzf"),
-  gu: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"), bn: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"),
-  pa: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"), si: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"),
-  or: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"), as: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"),
-  ta: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"), te: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
-  kn: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"), ml: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
-  hu: MODELS.findIndex(m => m.file === "hu-fi-et.tzf"), fi: MODELS.findIndex(m => m.file === "hu-fi-et.tzf"),
-  et: MODELS.findIndex(m => m.file === "hu-fi-et.tzf"),
-  ro: MODELS.findIndex(m => m.file === "ro-sq.tzf"), sq: MODELS.findIndex(m => m.file === "ro-sq.tzf"),
-  el: MODELS.findIndex(m => m.file === "el.tzf"),
-  ka: MODELS.findIndex(m => m.file === "ka-hy.tzf"), hy: MODELS.findIndex(m => m.file === "ka-hy.tzf"),
-  lt: MODELS.findIndex(m => m.file === "lt-lv.tzf"), lv: MODELS.findIndex(m => m.file === "lt-lv.tzf"),
-  kmr: MODELS.findIndex(m => m.file === "ku.tzf"), ckb: MODELS.findIndex(m => m.file === "ku.tzf"), ku: MODELS.findIndex(m => m.file === "ku.tzf"),
-  tt: MODELS.findIndex(m => m.file === "tt-ba.tzf"), ba: MODELS.findIndex(m => m.file === "tt-ba.tzf"),
-  mn: MODELS.findIndex(m => m.file === "mn.tzf"),
-  tg: MODELS.findIndex(m => m.file === "tg.tzf"),
-  tk: MODELS.findIndex(m => m.file === "tk.tzf") };
+
+// Auto-detect restricted to English, Tamil, and Telugu
+const MODEL_OF = {
+  en: 0,
+  ta: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
+  te: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
+};
 
 const LID_AT = [[1, 0.85], [2, 0.75], [5, 0.6], [10, 0.6], [20, 0.6]];
 const LID_MOVE = 0.4;
@@ -1080,7 +1055,7 @@ function engineWorker(id) {
   return w;
 }
 async function boot() {
-  $("model").insertAdjacentHTML("beforeend", `<option value="auto">Auto-detect language</option>`);
+  $("model").insertAdjacentHTML("beforeend", `<option value="auto">Auto-detect language (EN / TA / TE)</option>`);
   for (const [i, M] of MODELS.entries()) $("model").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(M.name)}</option>`);
   $("model").value = "auto";
   fillLangs();
@@ -1198,7 +1173,7 @@ function onWorker(ev) {
   const m = ev.data;
   if (m.type === "ready") {
     ready = true; ["mic", "model", "lang", "clear", "file"].forEach(id => $(id).disabled = false);
-    status(`Ready${m.threads > 1 ? ` · ${m.threads} threads` : ""} · ~31–37 MB model loads on first use`, "ready");
+    status(`Ready${m.threads > 1 ? ` · ${m.threads} threads` : ""} · ~33–37 MB model loads on first use`, "ready");
   } else if (m.type === "loaded") {
     loaded[m.file] = true; $("dl").hidden = true; loading[m.file].done();
   } else if (m.type === "error") {
@@ -1341,7 +1316,7 @@ function autoStep(rec) {
     if (r !== undefined) rec.step++;
     if (!r || !r.sure) return;
     if (!(r.lang in MODEL_OF)) {
-      if (recording?.rec === rec) status(`Sounds like ${esc(langName(r.lang))} (unsupported); staying on ${esc(langName(rec.lang))}`);
+      if (recording?.rec === rec) status(`Sounds like ${esc(langName(r.lang))} (not in auto-detect); staying on ${esc(langName(rec.lang))}`);
       return;
     }
     if (r.lang === rec.lang) {
@@ -1472,7 +1447,7 @@ async function transcribeFile(f) {
       else {
         const t = first && !first.sure ? likeliest(first) : null;
         if (t && (t.p >= LID_MOVE || !savedLang())) { L = t.lang; mi2 = MODEL_OF[L]; status(`Language unclear; using ${esc(langName(L))} (${Math.round(100 * t.p)}%)…`); }
-        else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `${esc(langName(r.lang))} unsupported; using ${esc(langName(L))}…` : `Language unclear; using ${esc(langName(L))}…`); }
+        else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `${esc(langName(r.lang))} not in auto-detect; using ${esc(langName(L))}…` : `Language unclear; using ${esc(langName(L))}…`); }
       }
       file = MODELS[mi2].file;
       await getModel(mi2);
