@@ -2,150 +2,174 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mozhi — On-Device Speech Recognition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>Mozhi — Private On-Device Speech Recognition</title>
 <style>
 :root {
-  --bg: #f4f6f9;
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
+  --bg: #f3f5fa;
+  --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(37, 99, 235, 0.14), transparent 70%);
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-solid: #ffffff;
+  --surface-2: #f1f5f9;
   --text: #0f172a;
   --muted: #64748b;
   --faint: #94a3b8;
-  --line: #e2e8f0;
+  --line: rgba(15, 23, 42, 0.09);
   --accent: #2563eb;
+  --accent-2: #4f46e5;
   --accent-hover: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.1);
-  --live: #dc2626;
-  --live-soft: rgba(220, 38, 38, 0.14);
+  --live: #e11d48;
+  --live-soft: rgba(225, 29, 72, 0.16);
   --ok: #16a34a;
   --hl: #fef08a;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
-  --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --dock-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.25);
+  --radius: 20px;
+  --fs: 17px;
 }
+
 :root[data-theme="dark"] {
-  --bg: #0b0f17;
-  --surface: #121826;
-  --surface-2: #182032;
-  --text: #e2e8f0;
+  --bg: #080c14;
+  --bg-glow: radial-gradient(900px 420px at 50% -140px, rgba(96, 165, 250, 0.16), transparent 70%);
+  --surface: rgba(18, 25, 40, 0.88);
+  --surface-solid: #121928;
+  --surface-2: #1b2438;
+  --text: #e8eef7;
   --muted: #94a3b8;
   --faint: #64748b;
-  --line: #243045;
+  --line: rgba(148, 163, 184, 0.16);
   --accent: #60a5fa;
+  --accent-2: #818cf8;
   --accent-hover: #3b82f6;
-  --accent-soft: rgba(96, 165, 250, 0.14);
-  --live: #ef4444;
-  --live-soft: rgba(239, 68, 68, 0.2);
-  --ok: #22c55e;
-  --hl: #4c3d12;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.3);
+  --accent-soft: rgba(96, 165, 250, 0.15);
+  --live: #fb7185;
+  --live-soft: rgba(251, 113, 133, 0.22);
+  --ok: #4ade80;
+  --hl: rgba(250, 204, 21, 0.28);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --dock-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.75);
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b0f17;
-    --surface: #121826;
-    --surface-2: #182032;
-    --text: #e2e8f0;
+    --bg: #080c14;
+    --bg-glow: radial-gradient(900px 420px at 50% -140px, rgba(96, 165, 250, 0.16), transparent 70%);
+    --surface: rgba(18, 25, 40, 0.88);
+    --surface-solid: #121928;
+    --surface-2: #1b2438;
+    --text: #e8eef7;
     --muted: #94a3b8;
     --faint: #64748b;
-    --line: #243045;
+    --line: rgba(148, 163, 184, 0.16);
     --accent: #60a5fa;
+    --accent-2: #818cf8;
     --accent-hover: #3b82f6;
-    --accent-soft: rgba(96, 165, 250, 0.14);
-    --live: #ef4444;
-    --live-soft: rgba(239, 68, 68, 0.2);
-    --ok: #22c55e;
-    --hl: #4c3d12;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.3);
+    --accent-soft: rgba(96, 165, 250, 0.15);
+    --live: #fb7185;
+    --live-soft: rgba(251, 113, 133, 0.22);
+    --ok: #4ade80;
+    --hl: rgba(250, 204, 21, 0.28);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --dock-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.75);
   }
 }
 
-* { box-sizing: border-box; }
-html, body { height: 100%; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { min-height: 100%; }
 body {
   margin: 0;
   background: var(--bg);
+  background-image: var(--bg-glow);
+  background-repeat: no-repeat;
   color: var(--text);
   font: 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-main {
-  max-width: 920px;
+
+.app {
+  max-width: 900px;
+  min-height: 100dvh;
   margin: 0 auto;
-  padding: 28px 18px 64px;
+  padding: 20px 16px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 /* Header */
 .header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.brand {
-  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+  padding: 4px 2px;
 }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent), #4f46e5);
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: #fff;
   display: grid;
   place-items: center;
   font-weight: 700;
-  font-size: 19px;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  font-size: 20px;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
   flex-shrink: 0;
 }
+.brand-text { min-width: 0; }
 h1 {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   margin: 0;
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.badge {
-  font-size: 11px;
+.pill {
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 .sub {
   color: var(--muted);
-  font-size: 13px;
-  margin-top: 2px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.sub a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 500;
-}
-.sub a:hover { text-decoration: underline; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
-  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  transition: color 0.15s, border-color 0.15s, transform 0.1s;
 }
 .icon-btn:hover { color: var(--text); border-color: var(--faint); }
+.icon-btn:active { transform: scale(0.95); }
 
 /* Cards */
 .card {
@@ -153,112 +177,124 @@ h1 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  backdrop-filter: blur(16px);
 }
 
-/* Controls */
-.controls {
-  padding: 14px;
-  margin-bottom: 14px;
+/* Settings bar (Model / Language) */
+.config {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.bar {
+.select-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 }
-button, select, label.file {
-  max-width: 100%;
+.select-wrap {
+  position: relative;
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.select-wrap.lang { flex: 0 1 190px; }
+.select-wrap svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.select-wrap .chev {
+  left: auto;
+  right: 11px;
+}
+select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
   font: inherit;
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 9px 14px;
-  transition: background 0.15s, border-color 0.15s, transform 0.08s, box-shadow 0.15s;
+  border-radius: 12px;
+  padding: 10px 34px 10px 36px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Action dock (inline on desktop, floating bottom bar on mobile) */
+.dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 button, label.file {
-  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 10px 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  user-select: none;
-}
-button:hover:not(:disabled), label.file:hover {
-  border-color: var(--faint);
-}
-button:active:not(:disabled), label.file:active {
-  transform: translateY(1px);
-}
-select {
+  gap: 8px;
   cursor: pointer;
-  padding-right: 28px;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
-#model { flex: 1 1 200px; min-width: 160px; }
-#lang { flex: 0 1 160px; }
+button:hover:not(:disabled), label.file:hover { border-color: var(--faint); }
+button:active:not(:disabled), label.file:active { transform: scale(0.97); }
+button:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
+label.file input { display: none; }
 
 button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
   color: #fff;
-  padding: 9px 18px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  padding: 10px 22px;
+  box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
 }
 button.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  filter: brightness(1.06);
+  border-color: transparent;
 }
 button.on {
   background: var(--live);
-  border-color: var(--live);
+  background-image: none;
+  border-color: transparent;
   color: #fff;
-  box-shadow: 0 0 0 4px var(--live-soft);
+  box-shadow: 0 0 0 4px var(--live-soft), 0 8px 20px -4px rgba(225, 29, 72, 0.45);
   animation: pulse 1.6s ease-in-out infinite;
 }
-button.on:hover:not(:disabled) {
-  background: #b91c1c;
-  border-color: #b91c1c;
-}
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--live-soft); }
-  50% { box-shadow: 0 0 0 7px transparent; }
-}
-button:disabled, select:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-label.file input { display: none; }
-button.sm {
-  padding: 5px 10px;
-  font-size: 12.5px;
-  border-radius: 8px;
-  background: var(--surface);
-}
-button.ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--muted);
-}
-button.ghost:hover:not(:disabled) {
-  background: var(--surface-2);
-  color: var(--text);
-  border-color: var(--line);
+  0%, 100% { box-shadow: 0 0 0 0 var(--live-soft), 0 8px 20px -4px rgba(225, 29, 72, 0.45); }
+  50% { box-shadow: 0 0 0 8px transparent, 0 8px 20px -4px rgba(225, 29, 72, 0.45); }
 }
 
-/* Status & Download */
+/* Status & mini waveform */
 .status-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 #status {
@@ -266,27 +302,58 @@ button.ghost:hover:not(:disabled) {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  min-height: 20px;
+  min-height: 18px;
 }
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex-shrink: 0;
+}
+.dot.ready { background: var(--ok); }
+.dot.live { background: var(--live); animation: blink 1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+
+.wave {
+  display: none;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+.wave.on { display: inline-flex; }
+.wave i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--live);
+  transition: height 0.08s ease;
+}
+
 #lid {
-  color: var(--muted);
-  font-size: 12px;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 2px 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
+/* Download banner */
 #dl {
   position: sticky;
   top: 10px;
-  z-index: 10;
-  background: var(--surface);
+  z-index: 20;
+  background: var(--surface-solid);
   border: 1px solid var(--accent);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 10px 14px;
-  margin: 0 0 14px;
-  font-size: 13.5px;
+  font-size: 13px;
   box-shadow: var(--shadow);
   display: flex;
   align-items: center;
@@ -296,34 +363,36 @@ button.ghost:hover:not(:disabled) {
 #dl[hidden] { display: none; }
 
 progress {
-  width: 170px;
-  height: 7px;
+  width: 150px;
+  height: 6px;
   border-radius: 999px;
   overflow: hidden;
   appearance: none;
   -webkit-appearance: none;
   border: none;
   background: var(--line);
-  vertical-align: middle;
 }
 progress::-webkit-progress-bar { background: var(--line); border-radius: 999px; }
-progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+progress::-webkit-progress-value { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
 progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 
 /* Player */
 #player {
   width: 100%;
-  margin: 0 0 14px;
   display: none;
-  max-height: 360px;
-  border-radius: 12px;
+  max-height: 320px;
+  border-radius: 14px;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--surface-solid);
 }
 
 /* Transcript card */
 .out-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  min-height: 300px;
 }
 .out-head {
   display: flex;
@@ -338,7 +407,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .out-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
@@ -351,98 +420,210 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 }
 .out-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
+button.sm {
+  padding: 6px 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 9px;
+  gap: 5px;
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--surface-solid);
+  color: var(--text);
+  border-color: var(--line);
+}
+.sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 3px;
+}
+
 #out {
+  flex: 1 1 auto;
   unicode-bidi: plaintext;
   text-align: start;
   padding: 20px 22px;
-  min-height: 260px;
-  max-height: 60vh;
+  min-height: 240px;
+  max-height: 62dvh;
   overflow-y: auto;
-  font-size: 17px;
-  line-height: 1.7;
+  font-size: var(--fs);
+  line-height: 1.72;
   white-space: pre-wrap;
+  scroll-behavior: smooth;
 }
 .tail { color: var(--muted); }
 .w.click {
   cursor: pointer;
-  border-radius: 4px;
-  padding: 1px 1px;
+  border-radius: 5px;
+  padding: 1px 2px;
   transition: background 0.12s;
 }
 .w.click:hover { background: var(--accent-soft); }
 .w.now { background: var(--hl); }
+
 .empty {
   color: var(--faint);
-  font-size: 15px;
+  font-size: 14.5px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 210px;
-  gap: 6px;
+  min-height: 200px;
+  gap: 8px;
+  padding: 12px;
 }
-.empty strong {
-  color: var(--muted);
-  font-weight: 600;
+.empty-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
 }
+.empty strong { color: var(--text); font-size: 15.5px; font-weight: 600; }
+.empty span { max-width: 320px; color: var(--muted); font-size: 13.5px; }
 
-/* Drag overlay */
+/* Toast */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 16px);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  box-shadow: var(--dock-shadow);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Drag & drop overlay */
 body.drag::after {
-  content: "Drop audio or video file to transcribe offline";
+  content: "Drop audio or video to transcribe offline";
   position: fixed;
   inset: 14px;
   border: 2px dashed var(--accent);
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--accent-soft);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
   color: var(--accent);
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 700;
   display: grid;
   place-items: center;
   z-index: 50;
   pointer-events: none;
+  text-align: center;
+  padding: 20px;
 }
 
-@media (max-width: 600px) {
-  main { padding: 18px 12px 48px; }
-  .bar > button#mic { flex: 1 1 100%; }
-  #model, #lang, label.file { flex: 1 1 100%; }
-  #out { padding: 16px; font-size: 16px; }
+/* Mobile-first floating bottom dock */
+@media (max-width: 640px) {
+  .app {
+    padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .logo { width: 38px; height: 38px; border-radius: 12px; font-size: 18px; }
+  h1 { font-size: 19px; }
+  .sub { font-size: 11.5px; }
+  .config { padding: 11px 12px; }
+  .select-wrap, .select-wrap.lang { flex: 1 1 100%; }
+  select { font-size: 16px; padding: 11px 34px 11px 36px; } /* prevents iOS zoom */
+  #out { padding: 16px; min-height: 220px; max-height: none; }
+  .out-card { min-height: 280px; }
+  .out-actions .hide-sm { display: none; }
+  .sep { display: none; }
+
+  .dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 8px;
+    box-shadow: var(--dock-shadow);
+    backdrop-filter: blur(18px);
+  }
+  .dock #mic { flex: 1 1 auto; padding: 13px 18px; font-size: 15px; border-radius: 16px; }
+  .dock label.file { flex: 0 0 auto; padding: 13px 16px; border-radius: 16px; }
+  .dock .file-label { display: none; }
+  #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
 </style>
 </head>
 <body>
-<main>
+<div class="app">
   <header class="header">
     <div class="brand">
-      <div class="logo">ம</div>
-      <div>
-        <h1>Mozhi <span class="badge">Offline · On-Device</span></h1>
-        <div class="sub">Private speech-to-text powered by WebAssembly. Audio never leaves your device.
-          <a href="https://github.com/ganeshbabujr/Mozhi" target="_blank" rel="noopener">GitHub</a></div>
+      <div class="logo" aria-hidden="true">ம</div>
+      <div class="brand-text">
+        <h1>Mozhi <span class="pill">Offline</span></h1>
+        <div class="sub">On-device WebAssembly speech-to-text · zero uploads</div>
       </div>
     </div>
-    <button id="theme" class="icon-btn" title="Toggle light / dark theme" aria-label="Toggle theme">◐</button>
+    <div class="header-actions">
+      <a class="icon-btn" href="https://github.com/ganeshbabujr/Mozhi" target="_blank" rel="noopener" title="View on GitHub" aria-label="GitHub repository">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+      </a>
+      <button id="theme" class="icon-btn" title="Toggle light / dark theme" aria-label="Toggle theme">
+        <svg id="theme-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
   </header>
 
-  <section class="card controls">
-    <div class="bar">
-      <button id="mic" class="primary" disabled>● Record</button>
-      <select id="model" disabled title="Speech recognition model"></select>
-      <select id="lang" disabled title="Language"></select>
-      <label class="file" id="filebtn">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        Transcribe file
-        <input type="file" id="file" accept="audio/*,video/*" disabled>
-      </label>
+  <section class="card config">
+    <div class="select-row">
+      <div class="select-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <select id="model" disabled title="Speech recognition model"></select>
+        <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="select-wrap lang" id="lang-wrap" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
+        <select id="lang" disabled title="Language"></select>
+        <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="dock">
+        <button id="mic" class="primary" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span id="mic-txt">Record</span>
+        </button>
+        <label class="file" id="filebtn" title="Transcribe an audio or video file">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="file-label">Transcribe file</span>
+          <input type="file" id="file" accept="audio/*,video/*" disabled>
+        </label>
+      </div>
     </div>
+
     <div class="status-row">
-      <div id="status">Loading…</div>
+      <div id="status">
+        <span class="dot" id="dot"></span>
+        <span class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="status-txt">Loading engine…</span>
+      </div>
       <div id="lid" hidden></div>
     </div>
   </section>
@@ -457,18 +638,41 @@ body.drag::after {
         <span class="count" id="wc">0 words</span>
       </div>
       <div class="out-actions">
-        <button id="copy" class="sm ghost" disabled>Copy</button>
-        <button id="dltxt" class="sm ghost" disabled>Download .txt</button>
-        <button id="save" class="sm" hidden>Save audio</button>
-        <button id="clear" class="sm ghost" disabled>Clear</button>
+        <button id="fminus" class="sm ghost hide-sm" title="Smaller text" aria-label="Decrease text size">A−</button>
+        <button id="fplus" class="sm ghost hide-sm" title="Larger text" aria-label="Increase text size">A+</button>
+        <span class="sep"></span>
+        <button id="copy" class="sm ghost" disabled title="Copy transcript">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          Copy
+        </button>
+        <button id="dltxt" class="sm ghost" disabled title="Download transcript as .txt">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-sm">.txt</span>
+        </button>
+        <button id="save" class="sm" hidden title="Save recording as WAV">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+          WAV
+        </button>
+        <button id="clear" class="sm ghost" disabled title="Clear transcript">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
       </div>
     </div>
-    <div id="out"><div class="empty"><strong>Ready when you are</strong><span>Click Record, or drag &amp; drop an audio or video file anywhere on this page.</span></div></div>
+    <div id="out">
+      <div class="empty">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </div>
+        <strong>Ready when you are</strong>
+        <span>Tap Record to dictate live, or upload an audio / video file. Everything runs locally on your CPU.</span>
+      </div>
+    </div>
   </section>
-</main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script id="threads-src" type="text/plain">
-// Each engine has its own memory and helpers: live recognition and language ID can run concurrently.
 let MEM, H = 0, ctl, runTask;
 const mem = () => new Uint8Array(MEM.buffer);
 function str(p) { if (!p) return null; const m = mem(); let e = p; while (m[e]) e++; return new TextDecoder().decode(m.slice(p, e)); }
@@ -666,10 +870,22 @@ onmessage = async ev => {
 
 <script>
 const $ = id => document.getElementById(id);
-const status = s => $("status").innerHTML = s;
+const status = (s, state) => {
+  $("status-txt").innerHTML = s;
+  if (state) $("dot").className = "dot " + state;
+};
 const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
-// Theme toggle (persists in localStorage)
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+// Theme toggle
 (() => {
   const saved = (() => { try { return localStorage.getItem("mozhi.theme"); } catch { return null; } })();
   if (saved) document.documentElement.dataset.theme = saved;
@@ -682,6 +898,32 @@ const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", 
     try { localStorage.setItem("mozhi.theme", next); } catch {}
   };
 })();
+
+// Font size controls
+let fontSize = (() => { try { return +localStorage.getItem("mozhi.fs") || 17; } catch { return 17; } })();
+const setFs = v => {
+  fontSize = Math.max(13, Math.min(26, v));
+  document.documentElement.style.setProperty("--fs", fontSize + "px");
+  try { localStorage.setItem("mozhi.fs", String(fontSize)); } catch {}
+};
+setFs(fontSize);
+$("fminus").onclick = () => setFs(fontSize - 1.5);
+$("fplus").onclick = () => setFs(fontSize + 1.5);
+
+// Live waveform bars
+const waveBars = [...$("wave").querySelectorAll("i")];
+function updateWave(chunk) {
+  if (!chunk || !chunk.length) return;
+  let sum = 0;
+  for (let i = 0; i < chunk.length; i += 4) sum += chunk[i] * chunk[i];
+  const rms = Math.sqrt(sum / (chunk.length / 4));
+  const lvl = Math.min(1, rms * 10);
+  waveBars.forEach((b, i) => {
+    const shape = [0.55, 0.85, 1, 0.8, 0.5][i];
+    const h = Math.round(4 + lvl * 12 * shape * (0.75 + Math.random() * 0.4));
+    b.style.height = h + "px";
+  });
+}
 
 const BASE = "../models/";
 const MODELS = [
@@ -728,7 +970,7 @@ async function fetchModelFile(name) {
   const r = await fetch(name + ".gz");
   if (r.ok) return r;
   const plain = await fetch(name);
-  if (!plain.ok) throw new Error(`${name}: ${plain.status}${plain.statusText}`);
+  if (!plain.ok) throw new Error(`${name}: ${plain.status} ${plain.statusText}`);
   return plain;
 }
 async function gunzip(buf) {
@@ -817,7 +1059,7 @@ let paras = [[]], frozen = [], openW = [], tail = [];
 const loaded = {}, loading = {};
 
 function fillLangs() {
-  $("lang").hidden = auto();
+  $("lang-wrap").hidden = auto();
   if (auto()) return;
   const M = MODELS[+$("model").value], keep = $("lang").value;
   $("lang").innerHTML = M.langs.map(l => `<option value="${l}">${esc(langName(l))}</option>`).join("");
@@ -831,7 +1073,7 @@ $("lang").addEventListener("change", () => {
 });
 
 const threads = self.crossOriginIsolated && typeof SharedArrayBuffer === "function" ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}:${r.status}`); return r.arrayBuffer(); });
+const get = f => fetch(f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.arrayBuffer(); });
 function engineWorker(id) {
   const src = URL.createObjectURL(new Blob([$("threads-src").textContent, $(id).textContent], { type: "text/javascript" }));
   const w = new Worker(src);
@@ -842,10 +1084,38 @@ function engineWorker(id) {
 }
 async function boot() {
   $("model").insertAdjacentHTML("beforeend", `<option value="auto">Auto-detect language</option>`);
-  for (const [i, M] of MODELS.entries()) $("model").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(M.name)}</option>`); $("model").value = "auto"; fillLangs(); lidBoot().catch(err => console.warn("tinylid:", err)); const [wasm, vad, para, mt] = await Promise.all([ pick("tinyasr"), fetchModelFile(BASE + "silero_vad.onnx").then(r => r.arrayBuffer()).then(gunzip), fetchModelFile(BASE + "tinypar.tpar").then(r => r.arrayBuffer()).then(gunzip).catch(() => null), threads > 1 ? pick("tinyasr-mt").catch(() => null) : null, ]); worker = engineWorker("worker-src"); worker.onmessage = onWorker; worker.postMessage({ type: "init", wasm, vad, para, mt, threads, helper: $("helper-src").textContent }, [wasm, vad].concat(para ? [para] : []).concat(mt ? [mt] : [])); }  function getModel(i) { const M = MODELS[i]; if (loaded[M.file]) return Promise.resolve(); if (loading[M.file]) return loading[M.file].p; let done; const p = new Promise(r => done = r); loading[M.file] = { p, done }; (async () => { const dl = $("dl"); dl.hidden = false; const show = (a, b) => dl.innerHTML = `<span>Downloading <strong>${esc(M.name)}</strong>…</span> <progress value="${a}" max="${b \vert{}\vert{} 1}"></progress> <span>${(a / 1e6).toFixed(1)} / ${(b / 1e6).toFixed(1)} MB</span>`; try { const r = await fetchModelFile(BASE + M.file); const total = +r.headers.get("content-length") \vert{}\vert{} M.mb * 1e6, rd = r.body.getReader(), parts = []; let got = 0; show(0, total); for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; show(got, total); } dl.innerHTML = `<span>Loading <strong>${esc(M.name)}</strong> into memory…</span>`;
+  for (const [i, M] of MODELS.entries()) $("model").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(M.name)}</option>`);
+  $("model").value = "auto";
+  fillLangs();
+  lidBoot().catch(err => console.warn("tinylid:", err));
+  const [wasm, vad, para, mt] = await Promise.all([
+    pick("tinyasr"),
+    fetchModelFile(BASE + "silero_vad.onnx").then(r => r.arrayBuffer()).then(gunzip),
+    fetchModelFile(BASE + "tinypar.tpar").then(r => r.arrayBuffer()).then(gunzip).catch(() => null),
+    threads > 1 ? pick("tinyasr-mt").catch(() => null) : null,
+  ]);
+  worker = engineWorker("worker-src");
+  worker.onmessage = onWorker;
+  worker.postMessage({ type: "init", wasm, vad, para, mt, threads, helper: $("helper-src").textContent }, [wasm, vad].concat(para ? [para] : []).concat(mt ? [mt] : []));
+}
+
+function getModel(i) {
+  const M = MODELS[i];
+  if (loaded[M.file]) return Promise.resolve();
+  if (loading[M.file]) return loading[M.file].p;
+  let done; const p = new Promise(r => done = r); loading[M.file] = { p, done };
+  (async () => {
+    const dl = $("dl"); dl.hidden = false;
+    const show = (a, b) => dl.innerHTML = `<span>Downloading <strong>${esc(M.name)}</strong>…</span> <progress value="${a}" max="${b || 1}"></progress> <span>${(a / 1e6).toFixed(1)} / ${(b / 1e6).toFixed(1)} MB</span>`;
+    try {
+      const r = await fetchModelFile(BASE + M.file);
+      const total = +r.headers.get("content-length") || M.mb * 1e6, rd = r.body.getReader(), parts = [];
+      let got = 0; show(0, total);
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; show(got, total); }
+      dl.innerHTML = `<span>Loading <strong>${esc(M.name)}</strong> into memory…</span>`;
       const buf = await gunzip(await new Blob(parts).arrayBuffer());
       worker.postMessage({ type: "model", file: M.file, buf }, [buf]);
-    } catch (err) { dl.innerHTML = `Could not download ${esc(BASE + M.file)}:${esc(err.message)}`; }
+    } catch (err) { dl.innerHTML = `Could not download ${esc(BASE + M.file)}: ${esc(err.message)}`; }
   })();
   return p;
 }
@@ -872,7 +1142,7 @@ function plainTranscript() {
 function updateMeta() {
   const txt = plainTranscript();
   const n = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
-  $("wc").textContent = `${n}${n === 1 ? "word" : "words"}`;
+  $("wc").textContent = `${n} ${n === 1 ? "word" : "words"}`;
   $("copy").disabled = !txt;
   $("dltxt").disabled = !txt;
 }
@@ -880,7 +1150,11 @@ function updateMeta() {
 function show() {
   const out = $("out");
   if (!frozen.length && !openW.length && !tail.length) {
-    out.innerHTML = '<div class="empty"><strong>Ready when you are</strong><span>Click Record, or drag &amp; drop an audio or video file anywhere on this page.</span></div>';
+    out.innerHTML = `<div class="empty">
+      <div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div>
+      <strong>Ready when you are</strong>
+      <span>Tap Record to dictate live, or upload an audio / video file. Everything runs locally on your CPU.</span>
+    </div>`;
     updateMeta();
     return;
   }
@@ -907,10 +1181,9 @@ $("copy").onclick = async () => {
   if (!txt) return;
   try {
     await navigator.clipboard.writeText(txt);
-    $("copy").textContent = "Copied!";
-    setTimeout(() => { $("copy").textContent = "Copy"; }, 1400);
+    toast("Transcript copied");
   } catch {
-    status("Could not copy automatically — select the text and press Ctrl+C.");
+    toast("Select text and press Ctrl+C");
   }
 };
 $("dltxt").onclick = () => {
@@ -918,11 +1191,21 @@ $("dltxt").onclick = () => {
   if (!txt) return;
   const a = document.createElement("a"), d = new Date();
   a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
-  a.download = `mozhi-${d.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };  function onWorker(ev) { const m = ev.data; if (m.type === "ready") { ready = true; ["mic", "model", "lang", "clear", "file"].forEach(id => $(id).disabled = false); status(`Ready${m.threads > 1 ? ` · ${m.threads} threads` : ""} · First use downloads a ~31–37 MB model.`);
+  a.download = `mozhi-${d.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.txt`;
+  a.click();
+  toast("Saved .txt file");
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+function onWorker(ev) {
+  const m = ev.data;
+  if (m.type === "ready") {
+    ready = true; ["mic", "model", "lang", "clear", "file"].forEach(id => $(id).disabled = false);
+    status(`Ready${m.threads > 1 ? ` · ${m.threads} threads` : ""} · ~31–37 MB model loads on first use`, "ready");
   } else if (m.type === "loaded") {
     loaded[m.file] = true; $("dl").hidden = true; loading[m.file].done();
   } else if (m.type === "error") {
-    status("Error: " + esc(m.text));
+    status("Error: " + esc(m.text), "idle");
   } else if (m.type === "events") {
     if (m.reset) { paras[paras.length - 1].length = 0; openW = []; tail = []; renderFrozen(); }
     for (const e of m.ev) {
@@ -936,7 +1219,7 @@ $("dltxt").onclick = () => {
   } else if (m.type === "progress") {
     status(`Transcribing… <progress value="${m.done}" max="1"></progress> ${(100 * m.done).toFixed(0)}%`);
   } else if (m.type === "filedone") {
-    status(`Done (${esc(langName(m.lang))}) ·${(1 / m.rtf).toFixed(1)}× real-time · Click any word to play from there.`);
+    status(`Done (${esc(langName(m.lang))}) · ${(1 / m.rtf).toFixed(1)}× real-time · Tap any word to jump`, "ready");
     busy(false);
   }
 }
@@ -1002,7 +1285,8 @@ async function verdict(x, sec, minP) {
 const likeliest = r => r.top.find(t => t.lang in MODEL_OF && t.p >= 0.1) || null;
 function showLid(r, sec, minP) {
   const el = $("lid"); el.hidden = false;
-  el.textContent = `tinylid (${sec.toFixed(1)}s): ` + r.top.map(t => `${t.lang} ${Math.round(100 * t.p)}\%`).join(" · ") + (r.p >= minP && r.lang !== "other" ? "" : ` (<${Math.round(100 * minP)}%)`);
+  el.textContent = `Detected: ` + r.top.slice(0, 3).map(t => `${t.lang} ${Math.round(100 * t.p)}%`).join(" · ")
+    + (r.p >= minP && r.lang !== "other" ? "" : ` (low)`);
 }
 
 $("model").onchange = fillLangs;
@@ -1013,13 +1297,14 @@ $("mic").onclick = async () => {
   const mi = auto() ? MODEL_OF[startLang] : +$("model").value;
   busy(true);
   try {
-    if (!loaded[MODELS[mi].file]) status("Downloading the model…");
+    if (!loaded[MODELS[mi].file]) status("Downloading model…");
     await getModel(mi);
     recAudio = [];
     newPara();
     const rec = { lang: startLang, file: MODELS[mi].file, step: 0, busy: false, done: false, para: paras[paras.length - 1] };
     let peak = 0, heard = 0, raw = true;
     const onChunk = x => {
+      updateWave(x);
       for (const v of x) peak = Math.max(peak, Math.abs(v));
       heard += x.length;
       if (heard >= 2 * 16000 && peak < 0.001 && recording?.rec === rec) {
@@ -1030,7 +1315,7 @@ $("mic").onclick = async () => {
             .catch(err => status("Microphone: " + esc(err.message)));
         } else if (heard < 2 * 16000 + x.length) {
           const t = recording.stream.getAudioTracks()[0], st = t?.getSettings?.() || {};
-          status(`No sound from "${esc(t?.label \vert{}\vert{} "default")}" (${st.sampleRate || recording.ctx.sampleRate} Hz). Check if muted.`);
+          status(`No sound from "${esc(t?.label || "default")}" (${st.sampleRate || recording.ctx.sampleRate} Hz). Check mute.`);
         }
       }
       recAudio.push(x.slice()); worker.postMessage({ type: "audio", x }, [x.buffer]);
@@ -1039,9 +1324,13 @@ $("mic").onclick = async () => {
     const { stream, ctx } = await openMic(true, onChunk);
     worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang || theLang()) });
     recording = { stream, ctx, rec };
-    $("mic").disabled = false; $("mic").textContent = "■ Stop"; $("mic").classList.add("on");
-    status(auto() ? `Listening… (${esc(langName(startLang))}, auto-detecting)` : "Listening…");
-  } catch (err) { busy(false); status("Microphone: " + esc(err.message)); }
+    $("mic").disabled = false;
+    $("mic-txt").textContent = "Stop";
+    $("mic").classList.add("on");
+    $("wave").classList.add("on");
+    $("dot").hidden = true;
+    status(auto() ? `Listening… (${esc(langName(startLang))}, auto-detecting)` : "Listening…", "live");
+  } catch (err) { busy(false); status("Microphone: " + esc(err.message), "ready"); }
 };
 
 function autoStep(rec) {
@@ -1055,7 +1344,7 @@ function autoStep(rec) {
     if (r !== undefined) rec.step++;
     if (!r || !r.sure) return;
     if (!(r.lang in MODEL_OF)) {
-      if (recording?.rec === rec) status(`Sounds like ${esc(langName(r.lang))} (not yet supported); staying on${esc(langName(rec.lang))}`);
+      if (recording?.rec === rec) status(`Sounds like ${esc(langName(r.lang))} (unsupported); staying on ${esc(langName(rec.lang))}`);
       return;
     }
     if (r.lang === rec.lang) {
@@ -1087,8 +1376,14 @@ async function finalCheck(rec) {
 }
 async function switchTo(rec, r, sure = true) {
   const mi = MODEL_OF[r.lang];
-  if (recording?.rec === rec) status(`Switching to ${esc(langName(r.lang))} (${Math.round(100 * r.p)}%)${loaded[MODELS[mi].file] ? "" : ", downloading model"}…`); await getModel(mi); if ((recording && recording.rec !== rec) \vert{}\vert{} fileMode \vert{}\vert{} rec.cleared \vert{}\vert{} (rec.done && paras[paras.length - 1] !== rec.para)) return; rec.lang = r.lang; rec.file = MODELS[mi].file; const live = recording?.rec === rec; worker.postMessage({ type: "replay", file: rec.file, lang: code(rec.file, r.lang), chunks: recAudio.map(c => c.slice()), finish: !live }); const what = `${esc(langName(r.lang))} (${sure ? "detected" : "likeliest"}, ${Math.round(100 * r.p)}%)`;
-  status(live ? `Listening… ${what}` : `Done: ${what}`);
+  if (recording?.rec === rec) status(`Switching to ${esc(langName(r.lang))} (${Math.round(100 * r.p)}%)${loaded[MODELS[mi].file] ? "" : ", downloading"}…`);
+  await getModel(mi);
+  if ((recording && recording.rec !== rec) || fileMode || rec.cleared || (rec.done && paras[paras.length - 1] !== rec.para)) return;
+  rec.lang = r.lang; rec.file = MODELS[mi].file;
+  const live = recording?.rec === rec;
+  worker.postMessage({ type: "replay", file: rec.file, lang: code(rec.file, r.lang), chunks: recAudio.map(c => c.slice()), finish: !live });
+  const what = `${esc(langName(r.lang))} (${sure ? "detected" : "likeliest"}, ${Math.round(100 * r.p)}%)`;
+  status(live ? `Listening… ${what}` : `Done: ${what}`, live ? "live" : "ready");
 }
 
 async function openMic(raw, onChunk) {
@@ -1115,8 +1410,12 @@ function stopMic() {
   closeMic(r);
   if (auto() && r.rec && !r.rec.cleared) finalCheck(r.rec);
   worker.postMessage({ type: "stop" });
-  $("mic").textContent = "● Record"; $("mic").classList.remove("on"); busy(false);
-  status("Stopped.");
+  $("mic-txt").textContent = "Record";
+  $("mic").classList.remove("on");
+  $("wave").classList.remove("on");
+  $("dot").hidden = false;
+  busy(false);
+  status("Stopped · tap any word to play from there", "ready");
   $("save").hidden = !recAudio.length;
   const pi = r.rec ? paras.indexOf(r.rec.para) : -1;
   if (recAudio.length && pi >= 0) {
@@ -1138,7 +1437,24 @@ function wav(chunks) {
 $("save").onclick = () => {
   const a = document.createElement("a"), d = new Date();
   a.href = URL.createObjectURL(wav(recAudio));
-  a.download = `mozhi-${d.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.wav`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };  async function transcribeFile(f) { if (!ready) return; if (recording) stopMic(); fileMode = true; clearText(); $("save").hidden = true; const pl = $("player"); pl.src = URL.createObjectURL(f); pl.style.display = "block"; pl.dataset.p = "0"; paraSrc[0] = pl.src; const video = f.type.startsWith("video"); pl.style.height = video ? "" : "54px"; pl.style.background = video ? "#000" : "transparent"; busy(true); try { const mi = +$("model").value; status(`Decoding ${esc(f.name)}…`);
+  a.download = `mozhi-${d.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.wav`;
+  a.click();
+  toast("Saved WAV audio");
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+async function transcribeFile(f) {
+  if (!ready) return;
+  if (recording) stopMic();
+  fileMode = true; clearText(); $("save").hidden = true;
+  const pl = $("player"); pl.src = URL.createObjectURL(f); pl.style.display = "block"; pl.dataset.p = "0";
+  paraSrc[0] = pl.src;
+  const video = f.type.startsWith("video");
+  pl.style.height = video ? "" : "54px"; pl.style.background = video ? "#000" : "transparent";
+  busy(true);
+  try {
+    const mi = +$("model").value;
+    status(`Decoding ${esc(f.name)}…`);
     const tmp = new AudioContext(), dec = await tmp.decodeAudioData(await f.arrayBuffer()); tmp.close();
     const off = new OfflineAudioContext(1, Math.ceil(dec.duration * 16000), 16000);
     const s = off.createBufferSource(); s.buffer = dec; s.connect(off.destination); s.start();
@@ -1159,14 +1475,14 @@ $("save").onclick = () => {
       else {
         const t = first && !first.sure ? likeliest(first) : null;
         if (t && (t.p >= LID_MOVE || !savedLang())) { L = t.lang; mi2 = MODEL_OF[L]; status(`Language unclear; using ${esc(langName(L))} (${Math.round(100 * t.p)}%)…`); }
-        else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `${esc(langName(r.lang))} not yet supported; using${esc(langName(L))}…` : `Language unclear; using ${esc(langName(L))}…`); }
+        else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `${esc(langName(r.lang))} unsupported; using ${esc(langName(L))}…` : `Language unclear; using ${esc(langName(L))}…`); }
       }
       file = MODELS[mi2].file;
       await getModel(mi2);
     } else await getModel(mi);
     status("Transcribing…");
     worker.postMessage({ type: "file", file, x, lang: code(file, L) }, [x.buffer]);
-  } catch (err) { busy(false); status("Could not decode the file: " + esc(err.message)); }
+  } catch (err) { busy(false); status("Could not decode: " + esc(err.message), "ready"); }
 }
 
 $("file").onchange = () => $("file").files[0] && transcribeFile($("file").files[0]);
@@ -1178,7 +1494,7 @@ document.addEventListener("drop", ev => {
   ev.preventDefault(); dragDepth = 0; document.body.classList.remove("drag");
   ev.dataTransfer.files[0] && transcribeFile(ev.dataTransfer.files[0]);
 });
-$("clear").onclick = clearText;
+$("clear").onclick = () => { clearText(); toast("Cleared"); };
 $("out").addEventListener("click", ev => {
   const w = ev.target.closest(".w.click"); if (!w) return;
   const pl = $("player"), t = +w.dataset.t;
