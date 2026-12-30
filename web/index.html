@@ -3,668 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#ffffff">
 <title>Mozhi — Private On-Device Speech Recognition</title>
 <style>
-:root {
-  --bg: #f3f5fa;
-  --bg-glow: radial-gradient(900px 420px at 50% -120px, rgba(37, 99, 235, 0.14), transparent 70%);
-  --surface: #ffffff;
-  --surface-solid: #ffffff;
-  --surface-2: #f1f5f9;
-  --text: #0f172a;
-  --muted: #64748b;
-  --faint: #94a3b8;
-  --line: rgba(15, 23, 42, 0.09);
-  --accent: #2563eb;
-  --accent-2: #4f46e5;
-  --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.1);
-  --live: #e11d48;
-  --live-soft: rgba(225, 29, 72, 0.16);
-  --ok: #16a34a;
-  --hl: #fef08a;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --dock-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.25);
-  --radius: 20px;
-  --fs: 17px;
-}
-
-:root[data-theme="dark"] {
-  --bg: #080c14;
-  --bg-glow: radial-gradient(900px 420px at 50% -140px, rgba(96, 165, 250, 0.16), transparent 70%);
-  --surface: #121928;
-  --surface-solid: #121928;
-  --surface-2: #1b2438;
-  --text: #e8eef7;
-  --muted: #94a3b8;
-  --faint: #64748b;
-  --line: rgba(148, 163, 184, 0.16);
-  --accent: #60a5fa;
-  --accent-2: #818cf8;
-  --accent-hover: #3b82f6;
-  --accent-soft: rgba(96, 165, 250, 0.15);
-  --live: #fb7185;
-  --live-soft: rgba(251, 113, 133, 0.22);
-  --ok: #4ade80;
-  --hl: rgba(250, 204, 21, 0.28);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
-  --dock-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.75);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #080c14;
-    --bg-glow: radial-gradient(900px 420px at 50% -140px, rgba(96, 165, 250, 0.16), transparent 70%);
-    --surface: #121928;
-    --surface-solid: #121928;
-    --surface-2: #1b2438;
-    --text: #e8eef7;
-    --muted: #94a3b8;
-    --faint: #64748b;
-    --line: rgba(148, 163, 184, 0.16);
-    --accent: #60a5fa;
-    --accent-2: #818cf8;
-    --accent-hover: #3b82f6;
-    --accent-soft: rgba(96, 165, 250, 0.15);
-    --live: #fb7185;
-    --live-soft: rgba(251, 113, 133, 0.22);
-    --ok: #4ade80;
-    --hl: rgba(250, 204, 21, 0.28);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
-    --dock-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.75);
-  }
-}
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-[hidden] { display: none !important; }
-html, body { min-height: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  background-image: var(--bg-glow);
-  background-repeat: no-repeat;
-  color: var(--text);
-  font: 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.app {
-  max-width: 900px;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding: 20px 16px 36px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* Header */
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 2px;
-}
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 20px;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
-  flex-shrink: 0;
-}
-.brand-text { min-width: 0; }
-h1 {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pill {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.sub {
-  color: var(--muted);
-  font-size: 12.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-.icon-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-  transition: color 0.15s, border-color 0.15s, transform 0.1s;
-}
-.icon-btn:hover { color: var(--text); border-color: var(--faint); }
-.icon-btn:active { transform: scale(0.95); }
-
-/* Cards */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-/* Settings bar (Model / Language) */
-.config {
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.select-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-.select-wrap {
-  position: relative;
-  flex: 1 1 210px;
-  min-width: 0;
-}
-.select-wrap.lang { flex: 0 1 190px; }
-.select-wrap svg {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-.select-wrap .chev {
-  left: auto;
-  right: 11px;
-}
-select {
-  width: 100%;
-  appearance: none;
-  -webkit-appearance: none;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 34px 10px 36px;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-select:disabled { opacity: 0.55; cursor: not-allowed; }
-
-/* Action dock */
-.dock {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-button, label.file {
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--text);
-  padding: 10px 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-button:hover:not(:disabled), label.file:hover { border-color: var(--faint); }
-button:active:not(:disabled), label.file:active { transform: scale(0.97); }
-button:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
-label.file input { display: none; }
-
-button.primary {
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  border-color: transparent;
-  color: #fff;
-  padding: 10px 22px;
-  box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
-}
-button.primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  border-color: transparent;
-}
-button.on {
-  background: var(--live);
-  background-image: none;
-  border-color: transparent;
-  color: #fff;
-  box-shadow: 0 0 0 4px var(--live-soft), 0 8px 20px -4px rgba(225, 29, 72, 0.45);
-  animation: pulse 1.6s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--live-soft), 0 8px 20px -4px rgba(225, 29, 72, 0.45); }
-  50% { box-shadow: 0 0 0 8px transparent, 0 8px 20px -4px rgba(225, 29, 72, 0.45); }
-}
-
-/* Status & mini waveform */
-.status-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--muted);
-}
-#status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-height: 18px;
-}
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--faint);
-  flex-shrink: 0;
-}
-.dot.ready { background: var(--ok); }
-.dot.live { background: var(--live); animation: blink 1s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: 0.35; } }
-
-.wave {
-  display: none;
-  align-items: center;
-  gap: 2.5px;
-  height: 16px;
-}
-.wave.on { display: inline-flex; }
-.wave i {
-  display: block;
-  width: 3px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--live);
-  transition: height 0.08s ease;
-}
-
-#lid {
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px 10px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Download banner */
-#dl {
-  position: sticky;
-  top: 10px;
-  z-index: 20;
-  background: var(--surface-solid);
-  border: 1px solid var(--accent);
-  border-radius: 14px;
-  padding: 10px 14px;
-  font-size: 13px;
-  box-shadow: var(--shadow);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-progress {
-  width: 150px;
-  height: 6px;
-  border-radius: 999px;
-  overflow: hidden;
-  appearance: none;
-  -webkit-appearance: none;
-  border: none;
-  background: var(--line);
-}
-progress::-webkit-progress-bar { background: var(--line); border-radius: 999px; }
-progress::-webkit-progress-value { background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
-progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
-
-/* Player */
-#player {
-  width: 100%;
-  display: none;
-  max-height: 320px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface-solid);
-}
-
-/* Transcript card */
-.out-card {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-height: 300px;
-}
-.out-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--line);
-}
-.out-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.count {
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-.out-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-button.sm {
-  padding: 6px 9px;
-  font-size: 12.5px;
-  font-weight: 500;
-  border-radius: 9px;
-  gap: 5px;
-}
-button.ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--muted);
-}
-button.ghost:hover:not(:disabled) {
-  background: var(--surface-solid);
-  color: var(--text);
-  border-color: var(--line);
-}
-.sep {
-  width: 1px;
-  height: 18px;
-  background: var(--line);
-  margin: 0 3px;
-}
-
-#out {
-  flex: 1 1 auto;
-  unicode-bidi: plaintext;
-  text-align: start;
-  padding: 20px 22px;
-  min-height: 240px;
-  max-height: 62dvh;
-  overflow-y: auto;
-  font-size: var(--fs);
-  line-height: 1.72;
-  white-space: pre-wrap;
-  scroll-behavior: smooth;
-}
-.tail { color: var(--muted); }
-.w.click {
-  cursor: pointer;
-  border-radius: 5px;
-  padding: 1px 2px;
-  transition: background 0.12s;
-}
-.w.click:hover { background: var(--accent-soft); }
-.w.now { background: var(--hl); }
-
-.empty {
-  color: var(--faint);
-  font-size: 14.5px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 200px;
-  gap: 8px;
-  padding: 12px;
-}
-.empty-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  display: grid;
-  place-items: center;
-  margin-bottom: 4px;
-}
-.empty strong { color: var(--text); font-size: 15.5px; font-weight: 600; }
-.empty span { max-width: 320px; color: var(--muted); font-size: 13.5px; }
-
-/* Toast */
-#toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 16px);
-  background: var(--text);
-  color: var(--bg);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 9px 16px;
-  border-radius: 999px;
-  box-shadow: var(--dock-shadow);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 60;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-#toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* Drag & drop overlay */
-body.drag::after {
-  content: "Drop audio or video to transcribe offline";
-  position: fixed;
-  inset: 14px;
-  border: 2px dashed var(--accent);
-  border-radius: 22px;
-  background: var(--accent-soft);
-  backdrop-filter: blur(8px);
-  color: var(--accent);
-  font-size: 18px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  z-index: 50;
-  pointer-events: none;
-  text-align: center;
-  padding: 20px;
-}
-
-/* Mobile-first floating bottom dock */
-@media (max-width: 640px) {
-  .app {
-    padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
-    gap: 12px;
-  }
-  .logo { width: 38px; height: 38px; border-radius: 12px; font-size: 18px; }
-  h1 { font-size: 19px; }
-  .sub { font-size: 11.5px; white-space: normal; line-height: 1.35; }
-  .config { padding: 11px 12px; }
-  .select-wrap, .select-wrap.lang { flex: 1 1 100%; }
-  select { font-size: 16px; padding: 11px 34px 11px 36px; }
-  #out { padding: 16px; min-height: 220px; max-height: none; }
-  .out-card { min-height: 280px; }
-  .out-actions .hide-sm { display: none; }
-  .sep { display: none; }
-
-  .dock {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    z-index: 40;
-    background: var(--surface-solid);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 8px;
-    box-shadow: var(--dock-shadow);
-  }
-  .dock #mic { flex: 1 1 auto; padding: 13px 18px; font-size: 15px; border-radius: 16px; }
-  .dock label.file { flex: 0 0 auto; padding: 13px 16px; border-radius: 16px; }
-  .dock .file-label { display: none; }
-  #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+:root{--bg:#fff;--soft:#f7f8fa;--text:#1d2330;--muted:#687083;--line:#e5e7eb;--red:#ef4444;--blue:#3b82f6;--hl:#fef08a;--fs:17px;color-scheme:light}
+:root[data-theme="dark"]{--bg:#16181d;--soft:#1f232a;--text:#eceef2;--muted:#9aa2af;--line:#2d323b;--blue:#60a5fa;--hl:rgba(250,204,21,.28);color-scheme:dark;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181d;--soft:#1f232a;--text:#eceef2;--muted:#9aa2af;--line:#2d323b;--blue:#60a5fa;--hl:rgba(250,204,21,.28);color-scheme:dark;}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:flex;height:100dvh}
+.rail{width:72px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0;border-right:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700;margin-bottom:10px}
+.rbtn{width:42px;height:42px;border-radius:12px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.rbtn:hover{background:var(--soft);color:var(--text)}
+.push{margin-top:auto}
+main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 16px 0;position:relative}
+h1{margin:0;font-size:16px}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);max-width:100%}
+.tools>*+*{border-left:1px solid var(--line)}
+button{font:inherit;color:inherit;cursor:pointer}
+.tools button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-width:0 0 0 0;background:none;font-weight:600}
+.tools button:hover:not(:disabled){background:var(--soft)}
+.select-wrap{position:relative;display:flex;align-items:center}
+.select-wrap svg{position:absolute;left:12px;pointer-events:none}
+.select-wrap .chev{left:auto;right:8px}
+select{appearance:none;-webkit-appearance:none;border:0;background:var(--bg);color:inherit;font:inherit;font-weight:600;height:42px;padding:0 28px 0 36px;max-width:230px;text-overflow:ellipsis;cursor:pointer;border-radius:12px}
+:disabled,label:has(:disabled){opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,a:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.col{width:100%;max-width:760px}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--soft);border-radius:10px;color:var(--muted)}
+#rec{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+#status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.ready{background:#22c55e}.dot.live{background:var(--red)}
+#lid{font-size:12px}
+#dl{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;border:1px solid var(--blue);border-radius:10px}
+#player{display:none;max-height:240px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.meta button{border:0;background:none;min-width:36px;min-height:32px}
+#out{flex:1;min-height:0;overflow-y:auto;padding:8px 8px 120px 64px;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start;font-size:var(--fs);line-height:2}
+.ts{display:inline-block;width:0;position:relative}
+.ts::before{content:attr(data-ts);position:absolute;right:12px;bottom:-.3em;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tail{color:var(--muted)}
+.w.click{cursor:pointer;border-radius:4px}.w.click:hover{background:var(--soft)}.w.now{background:var(--hl)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;text-align:center;white-space:normal;margin-left:-56px;line-height:1.5}
+.empty-icon{color:var(--muted)}
+.empty strong{font-size:20px}.empty span{max-width:340px;font-size:14px;color:var(--muted)}
+.pill{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;translate:-50%;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:99px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px -8px rgba(0,0,0,.25)}
+label.file{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;cursor:pointer}
+label.file input{position:absolute;width:1px;height:1px;opacity:0}
+#mic{width:56px;height:56px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+#mic-txt,.file-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#mic.on svg{display:none}
+#mic.on::before{content:"";width:18px;height:18px;border:3px solid #fff;border-radius:4px}
+.wave{display:flex;align-items:center;justify-content:center;gap:3px;width:34px;height:30px}
+.wave i{width:4px;height:6px;border-radius:9px;background:var(--line);transition:height .08s}
+.wave.on i{background:var(--red)}
+#toast{position:fixed;left:50%;bottom:110px;translate:-50%;opacity:0;pointer-events:none;background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;white-space:nowrap}
+#toast.show{opacity:1}
+body.drag::after{content:"Drop audio or video to transcribe offline";position:fixed;inset:14px;display:grid;place-items:center;text-align:center;border:2px dashed var(--blue);border-radius:16px;background:var(--bg);pointer-events:none;z-index:9;font-size:18px}
+@media (max-width:640px){
+.app{flex-direction:column}
+.rail{width:auto;flex-direction:row;gap:4px;border:0;border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.logo{margin:0 auto 0 0}.push{margin:0}
+main{padding:10px 10px 0;min-height:0}
+.tools{width:100%}
+.tools .select-wrap{flex:1 1 50%;min-width:0}
+select{width:100%;max-width:none;font-size:16px}
+.tools button{flex:1;justify-content:center;padding:0 6px;border-top:1px solid var(--line)}
+#out{padding-left:52px}
+.ts::before{right:8px;font-size:11px}
+.empty{margin-left:-44px}
 }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="header">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">ம</div>
-      <div class="brand-text">
-        <h1>Mozhi <span class="pill">Offline</span></h1>
-        <div class="sub">On-device WebAssembly speech-to-text · zero uploads</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <a class="icon-btn" href="https://github.com/YOUR_USERNAME/Mozhi" target="_blank" rel="noopener" title="View on GitHub" aria-label="GitHub repository">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-      </a>
-      <button id="theme" class="icon-btn" title="Toggle light / dark theme" aria-label="Toggle theme">
-        <svg id="theme-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <section class="card config">
-    <div class="select-row">
-      <div class="select-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <select id="model" disabled title="Speech recognition model"></select>
-        <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-      </div>
-      <div class="select-wrap lang" id="lang-wrap" hidden>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>
-        <select id="lang" disabled title="Language"></select>
-        <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-      </div>
-      <div class="dock">
-        <button id="mic" class="primary" disabled>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          <span id="mic-txt">Record</span>
-        </button>
-        <label class="file" id="filebtn" title="Transcribe an audio or video file">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span class="file-label">Transcribe file</span>
-          <input type="file" id="file" accept="audio/*,video/*" disabled>
-        </label>
-      </div>
-    </div>
-
-    <div class="status-row">
-      <div id="status">
-        <span class="dot" id="dot"></span>
-        <span class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span id="status-txt">Loading engine…</span>
-      </div>
-      <div id="lid" hidden></div>
-    </div>
-  </section>
-
-  <div id="dl" hidden></div>
-  <video id="player" controls></video>
-
-  <section class="card out-card">
-    <div class="out-head">
-      <div class="out-title">
-        <span>Transcript</span>
-        <span class="count" id="wc">0 words</span>
-      </div>
-      <div class="out-actions">
-        <button id="fminus" class="sm ghost hide-sm" title="Smaller text" aria-label="Decrease text size">A−</button>
-        <button id="fplus" class="sm ghost hide-sm" title="Larger text" aria-label="Increase text size">A+</button>
-        <span class="sep"></span>
-        <button id="copy" class="sm ghost" disabled title="Copy transcript">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          Copy
-        </button>
-        <button id="dltxt" class="sm ghost" disabled title="Download transcript as .txt">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hide-sm">.txt</span>
-        </button>
-        <button id="save" class="sm" hidden title="Save recording as WAV">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
-          WAV
-        </button>
-        <button id="clear" class="sm ghost" disabled title="Clear transcript">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-        </button>
-      </div>
-    </div>
-    <div id="out">
-      <div class="empty">
-        <div class="empty-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        </div>
-        <strong>Ready when you are</strong>
-        <span>Tap Record to dictate live, or upload an audio / video file. Everything runs locally on your CPU.</span>
-      </div>
-    </div>
-  </section>
+<nav class="rail">
+<div class="logo" title="Mozhi">ம</div>
+<label class="rbtn" for="file" title="Import audio or video"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></label>
+<button id="theme" class="rbtn push" aria-label="Toggle theme"><svg id="theme-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+<a class="rbtn" href="https://github.com/YOUR_USERNAME/Mozhi" target="_blank" rel="noopener" aria-label="GitHub repository"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
+</nav>
+<main>
+<h1>Mozhi</h1>
+<div class="tools">
+<div class="select-wrap" ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><select id="model" aria-label="Model" disabled></select><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+<div class="select-wrap" id="lang-wrap" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg><select id="lang" aria-label="Language" disabled></select><svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+<button id="copy" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button>
+<button id="dltxt" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Text</span></button>
+<button id="save" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg><span>Audio</span></button>
+<button id="clear" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg><span>Clear</span></button>
+</div>
+<div class="col status"><span class="dot" id="dot"></span><span id="rec" hidden></span><div id="status"><span id="status-txt">Loading engine…</span></div><div id="lid" hidden></div></div>
+<div class="col" id="dl" hidden></div>
+<video class="col" id="player" controls></video>
+<div class="col meta"><span id="wc">0 words</span><span><button id="fminus" aria-label="Smaller text">A−</button><button id="fplus" aria-label="Larger text">A+</button></span></div>
+<div class="col" id="out"><div class="empty"><div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></div><strong>Ready when you are</strong><span>Press the red button to dictate, or import an audio or video file.</span></div></div>
+<div class="pill">
+<label class="file" id="filebtn" title="Import audio or video"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="file-label">Import file</span><input type="file" id="file" accept="audio/*,video/*" disabled></label>
+<button id="mic" class="primary" disabled aria-labelledby="mic-txt"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span id="mic-txt">Record</span></button>
+<span class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+</div>
+</main>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -976,13 +419,38 @@ async function gunzip(buf) {
   return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 const NAMES = { en: "English", ru: "Русский", uk: "Українська", es: "Español", it: "Italiano", pt: "Português", uz: "Oʻzbekcha", fa: "فارسی", km: "ខ្មែរ", ar: "العربية", id: "Bahasa Indonesia", ms: "Bahasa Melayu", fr: "Français", de: "Deutsch", zh: "中文", tr: "Türkçe", az: "Azərbaycan dili", hi: "हिन्दी", mr: "मराठी", ur: "اردو", pl: "Polski", cs: "Čeština", sk: "Slovenčina", bg: "Български", sr: "Српски", sr_latn: "Srpski (Latinica)", hr: "Hrvatski", bs: "Bosanski", sl: "Slovenščina", mk: "Македонски", gu: "ગુજરાતી", bn: "বাংলা", pa: "ਪੰਜਾਬੀ", si: "සිංහල", or: "ଓଡ଼ିଆ", as: "অসমীয়া", ta: "தமிழ்", te: "తెలుగు", kn: "ಕನ್ನಡ", ml: "മലയാളം", hu: "Magyar", fi: "Suomi", et: "Eesti", ro: "Română", sq: "Shqip", el: "Ελληνικά", ka: "ქართული", hy: "Հայերեն", yue: "廣東話", lt: "Lietuvių", lv: "Latviešu", ku: "Kurdî", kmr: "Kurmancî", ckb: "کوردیی ناوەندی", tt: "Татарча", ba: "Башҡортса", mn: "Монгол", tg: "Тоҷикӣ", tk: "Türkmençe", am: "አማርኛ", be: "Беларуская" };
-
-// Auto-detect restricted to English, Tamil, and Telugu
-const MODEL_OF = {
-  en: 0,
-  ta: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
-  te: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
-};
+const MODEL_OF = { en: 0, ru: 0, uk: 0, es: 1, it: 1, pt: 1, uz: 2, fa: 3, km: 4, id: MODELS.findIndex(m => m.file === "id-ms.tzf"), ms: MODELS.findIndex(m => m.file === "id-ms.tzf"),
+  fr: MODELS.findIndex(m => m.file === "fr-de.tzf"), de: MODELS.findIndex(m => m.file === "fr-de.tzf"),
+  zh: MODELS.findIndex(m => m.file === "zh.tzf"),
+  tr: MODELS.findIndex(m => m.file === "tr-az.tzf"), az: MODELS.findIndex(m => m.file === "tr-az.tzf"),
+  hi: MODELS.findIndex(m => m.file === "hi-mr-ur.tzf"), mr: MODELS.findIndex(m => m.file === "hi-mr-ur.tzf"), ur: MODELS.findIndex(m => m.file === "hi-mr-ur.tzf"),
+  pl: MODELS.findIndex(m => m.file === "pl-cs-sk.tzf"), cs: MODELS.findIndex(m => m.file === "pl-cs-sk.tzf"), sk: MODELS.findIndex(m => m.file === "pl-cs-sk.tzf"),
+  bg: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), sr: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), hr: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"),
+  bs: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), sl: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"), mk: MODELS.findIndex(m => m.file === "bg-sr-hr-bs-sl-mk.tzf"),
+  ko: MODELS.findIndex(m => m.file === "ko.tzf"), vi: MODELS.findIndex(m => m.file === "vi.tzf"),
+  nl: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"), sv: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
+  no: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"), nn: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
+  da: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"), is: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
+  af: MODELS.findIndex(m => m.file === "nl-sv-no-da-is-af.tzf"),
+  ja: MODELS.findIndex(m => m.file === "ja.tzf"),
+  he: MODELS.findIndex(m => m.file === "he.tzf"),
+  kk: MODELS.findIndex(m => m.file === "kk-ky.tzf"), ky: MODELS.findIndex(m => m.file === "kk-ky.tzf"),
+  gu: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"), bn: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"),
+  pa: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"), si: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"),
+  or: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"), as: MODELS.findIndex(m => m.file === "gu-bn-pa-si-or-as.tzf"),
+  ta: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"), te: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
+  kn: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"), ml: MODELS.findIndex(m => m.file === "ta-te-kn-ml.tzf"),
+  hu: MODELS.findIndex(m => m.file === "hu-fi-et.tzf"), fi: MODELS.findIndex(m => m.file === "hu-fi-et.tzf"),
+  et: MODELS.findIndex(m => m.file === "hu-fi-et.tzf"),
+  ro: MODELS.findIndex(m => m.file === "ro-sq.tzf"), sq: MODELS.findIndex(m => m.file === "ro-sq.tzf"),
+  el: MODELS.findIndex(m => m.file === "el.tzf"),
+  ka: MODELS.findIndex(m => m.file === "ka-hy.tzf"), hy: MODELS.findIndex(m => m.file === "ka-hy.tzf"),
+  lt: MODELS.findIndex(m => m.file === "lt-lv.tzf"), lv: MODELS.findIndex(m => m.file === "lt-lv.tzf"),
+  kmr: MODELS.findIndex(m => m.file === "ku.tzf"), ckb: MODELS.findIndex(m => m.file === "ku.tzf"), ku: MODELS.findIndex(m => m.file === "ku.tzf"),
+  tt: MODELS.findIndex(m => m.file === "tt-ba.tzf"), ba: MODELS.findIndex(m => m.file === "tt-ba.tzf"),
+  mn: MODELS.findIndex(m => m.file === "mn.tzf"),
+  tg: MODELS.findIndex(m => m.file === "tg.tzf"),
+  tk: MODELS.findIndex(m => m.file === "tk.tzf") };
 
 const LID_AT = [[1, 0.85], [2, 0.75], [5, 0.6], [10, 0.6], [20, 0.6]];
 const LID_MOVE = 0.4;
@@ -1055,7 +523,7 @@ function engineWorker(id) {
   return w;
 }
 async function boot() {
-  $("model").insertAdjacentHTML("beforeend", `<option value="auto">Auto-detect language (EN / TA / TE)</option>`);
+  $("model").insertAdjacentHTML("beforeend", `<option value="auto">Auto-detect language</option>`);
   for (const [i, M] of MODELS.entries()) $("model").insertAdjacentHTML("beforeend", `<option value="${i}">${esc(M.name)}</option>`);
   $("model").value = "auto";
   fillLangs();
@@ -1096,7 +564,9 @@ function spans(ws, pi) {
   const click = pi !== undefined && paraSrc[pi];
   return ws.map((w, i) => {
     if (w.text === "\n" || w.text === "\n\n") return w.text;
-    return (i && !w.join ? " " : "") +
+    const newLine = pi !== undefined && (!i || /[.?!।。？！]$/.test(ws[i - 1].text)) && typeof w.start === "number";
+    const ts = newLine ? `<span class="ts" data-ts="${String(Math.floor(w.start / 60)).padStart(2, "0")}:${String(Math.floor(w.start % 60)).padStart(2, "0")}"></span>` : "";
+    return (newLine ? (i ? "\n" : "") + ts : i && !w.join ? " " : "") +
       (click ? `<span class="w click" data-t="${w.start.toFixed(2)}" data-p="${pi}">${esc(w.text)}</span>` : esc(w.text));
   }).join("");
 }
@@ -1173,7 +643,7 @@ function onWorker(ev) {
   const m = ev.data;
   if (m.type === "ready") {
     ready = true; ["mic", "model", "lang", "clear", "file"].forEach(id => $(id).disabled = false);
-    status(`Ready${m.threads > 1 ? ` · ${m.threads} threads` : ""} · ~33–37 MB model loads on first use`, "ready");
+    status(`Ready${m.threads > 1 ? ` · ${m.threads} threads` : ""} · ~31–37 MB model loads on first use`, "ready");
   } else if (m.type === "loaded") {
     loaded[m.file] = true; $("dl").hidden = true; loading[m.file].done();
   } else if (m.type === "error") {
@@ -1316,7 +786,7 @@ function autoStep(rec) {
     if (r !== undefined) rec.step++;
     if (!r || !r.sure) return;
     if (!(r.lang in MODEL_OF)) {
-      if (recording?.rec === rec) status(`Sounds like ${esc(langName(r.lang))} (not in auto-detect); staying on ${esc(langName(rec.lang))}`);
+      if (recording?.rec === rec) status(`Sounds like ${esc(langName(r.lang))} (unsupported); staying on ${esc(langName(rec.lang))}`);
       return;
     }
     if (r.lang === rec.lang) {
@@ -1447,7 +917,7 @@ async function transcribeFile(f) {
       else {
         const t = first && !first.sure ? likeliest(first) : null;
         if (t && (t.p >= LID_MOVE || !savedLang())) { L = t.lang; mi2 = MODEL_OF[L]; status(`Language unclear; using ${esc(langName(L))} (${Math.round(100 * t.p)}%)…`); }
-        else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `${esc(langName(r.lang))} not in auto-detect; using ${esc(langName(L))}…` : `Language unclear; using ${esc(langName(L))}…`); }
+        else { L = lastLang(); mi2 = MODEL_OF[L]; status(r?.sure ? `${esc(langName(r.lang))} unsupported; using ${esc(langName(L))}…` : `Language unclear; using ${esc(langName(L))}…`); }
       }
       file = MODELS[mi2].file;
       await getModel(mi2);
@@ -1505,6 +975,22 @@ if (!self.crossOriginIsolated && window.isSecureContext && "serviceWorker" in na
   }).catch(err => console.warn("sw.js:", err));
 }
 boot().catch(err => status("Failed to start: " + esc(err.message)));
+</script>
+<script>
+// Recording timer
+(() => {
+  const mic = document.getElementById("mic"), rec = document.getElementById("rec");
+  let t = 0;
+  new MutationObserver(() => {
+    const on = mic.classList.contains("on");
+    if (on === !!t) return;
+    clearInterval(t); t = 0; rec.hidden = !on;
+    if (!on) return;
+    const start = Date.now();
+    const tick = () => { const s = Math.floor((Date.now() - start) / 1000); rec.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+    tick(); t = setInterval(tick, 500);
+  }).observe(mic, { attributes: true, attributeFilter: ["class"] });
+})();
 </script>
 </body>
 </html>
